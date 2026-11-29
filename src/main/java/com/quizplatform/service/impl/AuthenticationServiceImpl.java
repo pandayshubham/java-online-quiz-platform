@@ -5,6 +5,7 @@ import com.quizplatform.dao.impl.UserDAOImpl;
 import com.quizplatform.exception.AuthenticationException;
 import com.quizplatform.model.User;
 import com.quizplatform.service.AuthenticationService;
+import com.quizplatform.util.PasswordHashUtil;
 import com.quizplatform.util.ValidationUtil;
 
 /**
@@ -65,12 +66,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     /**
      * Isolated password verification method.
-     * Complies with project rule: standard Java only, no BCrypt/external libraries.
+     * Supports PBKDF2WithHmacSHA256 hashes and legacy seeded plain-text rows.
      */
     private boolean verifyPassword(String inputPassword, String storedPassword) {
-        if (inputPassword == null || storedPassword == null) {
-            return false;
-        }
-        return inputPassword.equals(storedPassword);
+        return PasswordHashUtil.verifyPassword(inputPassword, storedPassword);
     }
 }

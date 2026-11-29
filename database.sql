@@ -197,3 +197,26 @@ CREATE TABLE IF NOT EXISTS quiz_reminders (
     INDEX idx_reminders_quiz (quiz_id),
     INDEX idx_reminders_status (reminder_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ====================================================================
+-- Table 11: audit_logs
+-- Security audit trail and exam integrity monitoring events
+-- ====================================================================
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NULL,
+    user_email VARCHAR(150),
+    user_role VARCHAR(30),
+    action_type VARCHAR(60) NOT NULL,
+    target_entity VARCHAR(100),
+    details VARCHAR(500),
+    ip_address VARCHAR(64),
+    severity ENUM('INFO', 'WARNING', 'ALERT') NOT NULL DEFAULT 'INFO',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_audit_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE SET NULL ON UPDATE CASCADE,
+    INDEX idx_audit_user (user_id),
+    INDEX idx_audit_action (action_type),
+    INDEX idx_audit_severity (severity),
+    INDEX idx_audit_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

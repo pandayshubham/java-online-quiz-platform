@@ -1,0 +1,24 @@
+<c:if test="${not empty recommendations}">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Smart Study Recommendations</h2>
+            <span class="badge badge-primary">Personalized from your attempts</span>
+        </div>
+        <div class="rec-grid">
+            <c:forEach var="rec" items="${recommendations}">
+                <div class="rec-card">
+                    <div>
+                        <span class="badge ${rec.badgeClass}" style="margin-bottom:8px;"><c:out value="${rec.category}"/></span>
+                        <h3 style="margin:0 0 6px; font-size:0.98rem;"><c:out value="${rec.title}"/></h3>
+                        <p style="margin:0; font-size:0.84rem; color:var(--text-muted);"><c:out value="${rec.message}"/></p>
+                    </div>
+                    <div>
+                        <a href="${pageContext.request.contextPath}${rec.actionPath}" class="btn btn-sm btn-outline">
+                            <c:out value="${rec.actionLabel}"/>
+                        </a>
+                    </div>
+                </div>
+            </c:forEach>
+        </div>
+    </div>
+</c:if>

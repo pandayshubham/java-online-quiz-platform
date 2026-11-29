@@ -11,20 +11,16 @@ import com.quizplatform.model.UserRole;
 public class SessionManager {
 
     private static User currentUser = null;
+    private static final ThreadLocal<User> requestUser = new ThreadLocal<>();
 
     private SessionManager() {
     }
 
     /**
-     * Initializes the session with the authenticated user.
-     * Sanitizes the user object to ensure passwords are removed from memory.
+     * Returns a sanitized clone of the given user with password cleared.
      */
-    public static synchronized void login(User user) {
-        if (user == null) {
-            throw new IllegalArgumentException("User cannot be null during session login.");
-        }
-        // Clone user details without password for memory security
-        currentUser = new User(
+    private static User sanitize(User user) {
+        return new User(
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
@@ -37,17 +33,49 @@ public class SessionManager {
     }
 
     /**
+     * Binds an authenticated user to the current request thread (used by Servlet filters).
+     * Isolates concurrent web requests without mutating the desktop session.
+     */
+    public static void bindRequestUser(User user) {
+        if (user == null) {
+            requestUser.remove();
+            return;
+        }
+        requestUser.set(sanitize(user));
+    }
+
+    /**
+     * Clears the request-scoped user binding at the end of HTTP request processing.
+     */
+    public static void clearRequestUser() {
+        requestUser.remove();
+    }
+
+    /**
+     * Initializes the session with the authenticated user.
+     * Sanitizes the user object to ensure passwords are removed from memory.
+     */
+    public static synchronized void login(User user) {
+        if (user == null) {
+            throw new IllegalArgumentException("User cannot be null during session login.");
+        }
+        // Clone user details without password for memory security
+        currentUser = sanitize(user);
+    }
+
+    /**
      * Returns the currently authenticated user, or null if no active session exists.
      */
     public static synchronized User getCurrentUser() {
-        return currentUser;
+        User threadUser = requestUser.get();
+        return threadUser != null ? threadUser : currentUser;
     }
 
     /**
      * Checks if a user is currently logged into the session.
      */
     public static synchronized boolean isLoggedIn() {
-        return currentUser != null;
+        return getCurrentUser() != null;
     }
 
     /**
@@ -55,12 +83,14 @@ public class SessionManager {
      */
     public static synchronized void logout() {
         currentUser = null;
+        requestUser.remove();
     }
 
     /**
      * Checks if the active user possesses the specified role.
      */
     public static synchronized boolean hasRole(UserRole role) {
-        return currentUser != null && currentUser.getRole() == role;
+        User active = getCurrentUser();
+        return active != null && active.getRole() == role;
     }
 }
