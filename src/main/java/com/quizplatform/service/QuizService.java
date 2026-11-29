@@ -11,6 +11,10 @@ public interface QuizService {
 
     Quiz getQuizById(int id);
 
+    List<Quiz> getAllQuizzes();
+
+    List<Quiz> getQuizzesByStatus(QuizStatus status);
+
     List<Quiz> getApprovedQuizzes();
 
     List<Quiz> getPendingQuizzes();

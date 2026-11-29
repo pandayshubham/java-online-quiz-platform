@@ -3,7 +3,6 @@ package com.quizplatform.util;
 import com.quizplatform.config.DatabaseConnection;
 import java.io.BufferedReader;
 import java.io.FileReader;
-import java.io.IOException;
 import java.sql.Connection;
 import java.sql.Statement;
 

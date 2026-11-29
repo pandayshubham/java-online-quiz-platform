@@ -41,6 +41,16 @@ public class QuizServiceImpl implements QuizService {
     }
 
     @Override
+    public List<Quiz> getAllQuizzes() {
+        return quizDAO.findAll();
+    }
+
+    @Override
+    public List<Quiz> getQuizzesByStatus(QuizStatus status) {
+        return status == null ? quizDAO.findAll() : quizDAO.findByStatus(status);
+    }
+
+    @Override
     public List<Quiz> getApprovedQuizzes() {
         return quizDAO.findApprovedQuizzes();
     }

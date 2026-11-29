@@ -5,6 +5,7 @@ import com.quizplatform.dao.impl.UserDAOImpl;
 import com.quizplatform.model.User;
 import com.quizplatform.model.UserRole;
 import com.quizplatform.service.UserService;
+import com.quizplatform.util.PasswordHashUtil;
 import com.quizplatform.util.SessionManager;
 import java.util.List;
 
@@ -54,6 +55,7 @@ public class UserServiceImpl implements UserService {
         if (user == null || userDAO.existsByEmail(user.getEmail())) {
             return false;
         }
+        hashPasswordIfPresent(user);
         return userDAO.createUser(user) > 0;
     }
 
@@ -66,6 +68,7 @@ public class UserServiceImpl implements UserService {
         if (userDAO.existsByEmail(user.getEmail())) {
             throw new IllegalArgumentException("An account with this email already exists.");
         }
+        hashPasswordIfPresent(user);
         int id = userDAO.createUser(user);
         user.setId(id);
         return user;
@@ -77,7 +80,14 @@ public class UserServiceImpl implements UserService {
         if (user == null) {
             return false;
         }
+        hashPasswordIfPresent(user);
         return userDAO.updateUser(user);
+    }
+
+    private void hashPasswordIfPresent(User user) {
+        if (user.getPassword() != null && !user.getPassword().trim().isEmpty()) {
+            user.setPassword(PasswordHashUtil.hashPassword(user.getPassword()));
+        }
     }
 
     @Override
